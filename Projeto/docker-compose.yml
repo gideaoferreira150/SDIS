@@ -1,0 +1,43 @@
+services:
+  mosquitto-broker:
+    image: eclipse-mosquitto:2.0
+    container_name: mosquitto-broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: unless-stopped
+
+  servidor-a:
+    build: ./serverA
+    container_name: servidor-a
+    ports:
+      - "5001:5001"
+    depends_on:
+      - mosquitto-broker
+    networks:
+      - projeto-network
+
+  servidor-b:
+    build: ./serverB
+    container_name: servidor-b
+    ports:
+      - "5002:5002"
+    depends_on:
+      - mosquitto-broker
+    networks:
+      - projeto-network
+
+  cliente:
+    build: ./client
+    container_name: client
+    depends_on:
+      - servidor-a
+      - servidor-b
+      - mosquitto-broker
+    networks:
+      - projeto-network
+
+networks:
+  projeto-network:
+    driver: bridge
